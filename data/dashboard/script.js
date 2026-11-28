@@ -4,6 +4,8 @@ const statusElement = document.getElementById("status");
 const accelerometerStatusElement = document.getElementById("accelerometer-status");
 const shakeElement = document.getElementById("shake-status");
 const tiltElement = document.getElementById("tilt-direction");
+const displayCanvas = document.getElementById("chip8-display");
+const displayContext = displayCanvas.getContext("2d");
 
 socket.addEventListener("open", () => {
     statusElement.textContent = "Connected";
@@ -31,10 +33,31 @@ socket.addEventListener("message", (event) => {
 });
 
 function updateDashboard(state) {
+    updateDisplay(state.screen);
     updateKeys(state.keys);
     updateAccelerometerStatus(state.accelerometer_enabled);
     updateTilt(state.direction);
     updateShake(state.shake);
+}
+
+function updateDisplay(screen) {
+    if (typeof screen !== "string" || screen.length !== displayCanvas.width * displayCanvas.height) return;
+
+    const image = displayContext.createImageData(displayCanvas.width, displayCanvas.height);
+    for (let index = 0; index < screen.length; index++) {
+        const pixelOffset = index * 4;
+        if (screen[index] === "1") {
+            image.data[pixelOffset] = 0;
+            image.data[pixelOffset + 1] = 255;
+            image.data[pixelOffset + 2] = 0;
+        } else {
+            image.data[pixelOffset] = 30;
+            image.data[pixelOffset + 1] = 30;
+            image.data[pixelOffset + 2] = 30;
+        }
+        image.data[pixelOffset + 3] = 255;
+    }
+    displayContext.putImageData(image, 0, 0);
 }
 
 function updateAccelerometerStatus(enabled) {

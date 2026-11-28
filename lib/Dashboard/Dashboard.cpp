@@ -34,7 +34,7 @@ void Dashboard::stop() {
     running = false;
 }
 
-void Dashboard::sendState(EmulatorState &state) {
+void Dashboard::sendState(const EmulatorState &state) {
     if (!running) return;
 
     JsonDocument doc;
