@@ -10,13 +10,17 @@
 
 class Chip8Keypad {
     public:
-        Chip8Keypad(const uint8_t [CHIP8_ROWS], const uint8_t [CHIP8_COLS]);
-        void init();
+        Chip8Keypad(uint8_t sda, uint8_t scl, uint8_t address);
+        bool init();
         void update(uint8_t [KEYS]);
 
     private:
-        uint8_t rowPins[CHIP8_ROWS];
-        uint8_t colPins[CHIP8_COLS];
+        uint8_t sda;
+        uint8_t scl;
+        uint8_t PCF8574_ADDRESS;
+
+        bool readPCF8574(uint8_t &data);
+        bool writePCF8574(uint8_t data);
 
         const uint8_t KEY_MAP[CHIP8_ROWS][CHIP8_COLS] = {
             0x1, 0x2, 0x3, 0xC,
