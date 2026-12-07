@@ -17,15 +17,14 @@
 #define SD_CS 4
 
 // Keypad pins
-static constexpr uint8_t KEYPAD_ROWS[4] = {13, 14, 16, 17};
-static constexpr uint8_t KEYPAD_COLS[4] = {25, 26, 27, 32};
+#define KEYPAD_I2C_ADDRESS 0x20
 
 // Buzzer pin
 #define BUZZER 33
 
 // Accelerometer pins
-#define ACCELEROMETER_SDA 21
-#define ACCELEROMETER_SCL 22
+#define SDA 21
+#define SCL 22
 
 // Rotary encoder and button pins
 #define ENCODER_A 34
