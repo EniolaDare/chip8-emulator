@@ -17,7 +17,7 @@
 #define SD_CS 4
 
 // Keypad pins
-#define KEYPAD_I2C_ADDRESS 0x20
+#define KEYPAD_I2C_ADDRESS 0x38
 
 // Buzzer pin
 #define BUZZER 33

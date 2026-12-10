@@ -13,7 +13,10 @@ Emulator::Emulator(Chip8 &chip8, Chip8Display &display, Chip8Keypad &keys, Chip8
 
 bool Emulator::init(){
     chip8Init(chip8);
-    keys.init();
+    if (!keys.init()) {
+        Serial.println("PCF8574 keypad unavailable; check its I2C wiring and address.");
+        return false;
+    }
     display.init();
     accelReady = accel.init();
 

@@ -18,9 +18,12 @@ class Chip8Keypad {
         uint8_t sda;
         uint8_t scl;
         uint8_t PCF8574_ADDRESS;
+        bool ready = false;
+        bool ioErrorReported = false;
 
         bool readPCF8574(uint8_t &data);
         bool writePCF8574(uint8_t data);
+        void reportIOFailure();
 
         const uint8_t KEY_MAP[CHIP8_ROWS][CHIP8_COLS] = {
             0x1, 0x2, 0x3, 0xC,

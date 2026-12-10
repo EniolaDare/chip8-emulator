@@ -4,7 +4,7 @@
 
 Chip8 chip8;
 Chip8Display display(TFT_CS, TFT_DC, TFT_RST);
-Chip8Keypad keys(KEYPAD_ROWS, KEYPAD_COLS);
+Chip8Keypad keys(SDA, SCL, KEYPAD_I2C_ADDRESS);
 Chip8Storage storage(SD_CS, SPI_SCK, SPI_MISO, SPI_MOSI);
 Chip8Accel accel(SDA, SCL);
 
