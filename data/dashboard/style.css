@@ -1,0 +1,313 @@
+:root {
+    --dashboard-bg: #0b1220;
+    --dashboard-panel: #111827;
+    --dashboard-panel-border: #243044;
+    --dashboard-accent: #38bdf8;
+    --dashboard-text: #e5edf7;
+    --dashboard-muted: #91a0b5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    color: var(--dashboard-text);
+    background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.08), transparent 28rem),
+        var(--dashboard-bg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+header {
+    display: flex;
+    min-height: 64px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.75rem max(1rem, calc((100% - 1500px) / 2));
+    border-bottom: 1px solid var(--dashboard-panel-border);
+    background: rgba(17, 24, 39, 0.92);
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    letter-spacing: 0.02em;
+}
+
+#status {
+    min-width: 92px;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid #475569;
+    border-radius: 999px;
+    color: #cbd5e1;
+    background: rgba(148, 163, 184, 0.12);
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+#accelerometer-status {
+    display: inline-block;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid #475569;
+    border-radius: 999px;
+    color: #cbd5e1 !important;
+    background: rgba(148, 163, 184, 0.12);
+}
+
+#accelerometer-status.enabled {
+    border-color: rgba(52, 211, 153, 0.45);
+    color: #6ee7b7 !important;
+    background: rgba(16, 185, 129, 0.14);
+}
+
+#accelerometer-status.disabled {
+    border-color: #475569;
+    color: #cbd5e1 !important;
+    background: rgba(148, 163, 184, 0.12);
+}
+
+#status.connected {
+    border-color: rgba(52, 211, 153, 0.45);
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.14);
+}
+
+#status.error {
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.14);
+}
+
+main {
+    display: flex;
+    max-width: 1600px;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+.panel {
+    min-width: 0;
+    padding: 1.1rem;
+    border: 1px solid var(--dashboard-panel-border);
+    border-radius: 12px;
+    background: var(--dashboard-panel);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+.panel h2 {
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.panel h3 {
+    margin: 1.5rem 0 0.75rem;
+    color: var(--dashboard-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+#display {
+    display: flex;
+    width: 100%;
+    max-width: 1000px;
+    min-height: 420px;
+    flex-direction: column;
+}
+
+#input {
+    width: 100%;
+    max-width: 640px;
+}
+
+#cpu {
+    width: 100%;
+    max-width: 1200px;
+}
+
+#chip8-display {
+    display: block;
+    width: 100%;
+    max-width: 900px;
+    height: auto;
+    align-self: center;
+    margin: auto 0;
+    border: 1px solid #36465e;
+    border-radius: 6px;
+    background: #020617;
+    image-rendering: pixelated;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.38);
+}
+
+#registers,
+#accelerometer {
+    display: grid;
+    gap: 8px;
+}
+
+#cpu-info {
+    display: grid;
+    grid-template-columns: minmax(140px, 1fr) minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1rem;
+}
+
+.stat-group {
+    display: grid;
+    align-content: stretch;
+    gap: 8px;
+}
+
+.stat-group-registers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-left: 1rem;
+    border-left: 1px solid var(--dashboard-panel-border);
+}
+
+.stat-group-timers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-left: 1rem;
+    border-left: 1px solid var(--dashboard-panel-border);
+}
+
+#registers {
+    max-width: 640px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0 auto;
+}
+
+#accelerometer {
+    grid-template-columns: 1fr;
+}
+
+.stat {
+    display: flex;
+    min-height: 62px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    border: 1px solid var(--dashboard-panel-border);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.025);
+    text-align: center;
+}
+
+.stat p {
+    width: 100%;
+    margin: 0;
+    color: var(--dashboard-muted);
+    font-size: 0.72rem;
+    font-weight: 650;
+    text-transform: uppercase;
+}
+
+.stat p span,
+.stat p strong {
+    color: var(--dashboard-accent);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 1rem;
+    text-transform: none;
+}
+
+#stack .stat {
+    min-height: 52px;
+}
+
+#keypad {
+    display: grid;
+    max-width: 260px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0 auto;
+}
+
+.key {
+    display: grid;
+    aspect-ratio: 1.15;
+    place-items: center;
+    border: 1px solid #354258;
+    border-radius: 8px;
+    color: var(--dashboard-text);
+    background: linear-gradient(145deg, #1b2738, #121b29);
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 700;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+
+.key.active {
+    border-color: var(--dashboard-accent);
+    color: #06121b;
+    background: var(--dashboard-accent);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
+}
+
+#shake-status {
+    display: inline-block;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid #334155;
+    border-radius: 999px;
+    color: #cbd5e1;
+    background: rgba(148, 163, 184, 0.1);
+    font-family: inherit;
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+
+#shake-status.is-detected {
+    border-color: rgba(52, 211, 153, 0.45);
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.14);
+}
+
+@media (max-width: 900px) {
+    #display,
+    #input,
+    #cpu {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 575px) {
+    header {
+        padding: 0.75rem 1rem;
+    }
+
+    header h1 {
+        font-size: 1.1rem;
+    }
+
+    main {
+        gap: 1rem;
+        padding: 1rem 0.75rem;
+    }
+
+    #display {
+        min-height: 260px;
+    }
+
+    #keypad {
+        max-width: 220px;
+    }
+
+    #cpu-info {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-group-registers,
+    .stat-group-timers {
+        padding: 1rem 0 0;
+        border-top: 1px solid var(--dashboard-panel-border);
+        border-left: 0;
+    }
+}

@@ -1,50 +1,81 @@
 #include "Chip8Keypad.h"
 
 #include <Arduino.h>
+#include <Wire.h>
 
+Chip8Keypad::Chip8Keypad(uint8_t sda, uint8_t scl, uint8_t address) : sda(sda), scl(scl), PCF8574_ADDRESS(address) {}
 
-Chip8Keypad::Chip8Keypad(const uint8_t rows[CHIP8_ROWS], const uint8_t cols[CHIP8_COLS]) {
-    for (uint8_t i = 0; i < CHIP8_ROWS; i++) {
-        rowPins[i] = rows[i];
-        colPins[i] = cols[i];
-    }
-}
-void Chip8Keypad::init() {
+bool Chip8Keypad::init() {
+    ready = Wire.begin(sda, scl) && writePCF8574(0xFF);
     lastScan = millis();
+    return ready;
+}
 
-    for (uint8_t column = 0; column < CHIP8_COLS; column++) {
-        pinMode(colPins[column], INPUT);
+bool Chip8Keypad::readPCF8574(uint8_t &data) {
+    uint8_t bytesRead = Wire.requestFrom(PCF8574_ADDRESS, (uint8_t)1);
+    if (bytesRead != 1 || Wire.available() < 1) return false;
+
+    data = (uint8_t)Wire.read();
+    return true;
+}
+
+bool Chip8Keypad::writePCF8574(uint8_t data) {
+    Wire.beginTransmission(PCF8574_ADDRESS);
+    if (Wire.write(data) != 1) {
+        Wire.endTransmission();
+        return false;
     }
 
-    for (uint8_t row = 0; row < CHIP8_ROWS; row++) {
-        pinMode(rowPins[row], INPUT_PULLUP);
+    return Wire.endTransmission() == 0;
+}
+
+void Chip8Keypad::reportIOFailure() {
+    if (!ioErrorReported) {
+        Serial.println("PCF8574 keypad I2C communication failed.");
+        ioErrorReported = true;
     }
 }
 
 void Chip8Keypad::update(uint8_t keypad[KEYS]) {
-    if (millis() - lastScan < SCAN_INTERVAL) return;
+    if (!ready || millis() - lastScan < SCAN_INTERVAL) return;
     lastScan = millis();
 
-    for (uint8_t column = 0; column < CHIP8_COLS; column++) {
-        pinMode(colPins[column], OUTPUT);
-        digitalWrite(colPins[column], LOW);
+    for (uint8_t row = 0; row < CHIP8_ROWS; row++) {
+        if (!writePCF8574(~(1 << (row + CHIP8_COLS)))) {
+            reportIOFailure();
+            writePCF8574(0xFF);
+            return;
+        }
+
         delayMicroseconds(10);
 
-        for (uint8_t row = 0; row < CHIP8_ROWS; row++) {
-            uint8_t keyReading = digitalRead(rowPins[row]) == LOW ? 1 : 0;
+        uint8_t portData;
+        if (!readPCF8574(portData)) {
+            reportIOFailure();
+            writePCF8574(0xFF);
+            return;
+        }
+
+        for (uint8_t column = 0; column < CHIP8_COLS; column++) {
+            uint8_t keyReading = (portData & (1 << column)) == 0;
 
             if (keyReading != rawKeys[row][column]) {
                 rawKeys[row][column] = keyReading;
                 debounceTimer[row][column] = millis();
             }
 
-            if ((rawKeys[row][column] != cleanKeys[row][column]) &&
-                (millis() - debounceTimer[row][column] >= DEBOUNCE_TIME)) {
+            if (rawKeys[row][column] != cleanKeys[row][column] &&
+                millis() - debounceTimer[row][column] >= DEBOUNCE_TIME) {
                 cleanKeys[row][column] = rawKeys[row][column];
                 keypad[KEY_MAP[row][column]] = cleanKeys[row][column];
             }
         }
-
-        pinMode(colPins[column], INPUT);
     }
+
+    if (!writePCF8574(0xFF)) {
+        reportIOFailure();
+        return;
+    }
+
+    ioErrorReported = false;
 }

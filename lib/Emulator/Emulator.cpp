@@ -13,7 +13,10 @@ Emulator::Emulator(Chip8 &chip8, Chip8Display &display, Chip8Keypad &keys, Chip8
 
 bool Emulator::init(){
     chip8Init(chip8);
-    keys.init();
+    if (!keys.init()) {
+        Serial.println("PCF8574 keypad unavailable; check its I2C wiring and address.");
+        return false;
+    }
     display.init();
     accelReady = accel.init();
 
@@ -22,7 +25,7 @@ bool Emulator::init(){
     }
 
     pinMode(BUZZER_PIN, OUTPUT);
-    noTone(BUZZER_PIN);
+    digitalWrite(BUZZER_PIN, LOW);
     buzzerState = false;
 
     return true;
@@ -212,4 +215,17 @@ void Emulator::buzzerBeep(uint16_t duration){
     tone(BUZZER_PIN, BUZZER_FREQUENCY);
     delay(duration);
     noTone(BUZZER_PIN);
+}
+
+EmulatorState Emulator::getState() {
+    EmulatorState state;
+
+    memcpy(state.keys, chip8.keypad, sizeof(state.keys));
+    memcpy(state.pixels, chip8.display, sizeof(state.pixels));
+    
+    state.accelerometerEnabled = accelEnabled;
+    state.direction = accelEnabled ? accel.getDirection() : Direction{};
+    state.shake = shakeKeyActive && ((millis() - lastShakeTime) < accelKeyMapping.shakePressDurationMs);
+    
+    return state;
 }

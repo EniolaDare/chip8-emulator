@@ -20,6 +20,14 @@ struct AccelKeyMapping {
     uint16_t shakePressDurationMs = 150;
 };
 
+struct EmulatorState{
+    bool keys[16];
+    Direction direction;
+    bool shake;
+    bool accelerometerEnabled;
+    uint8_t pixels[CHIP8_HEIGHT][CHIP8_WIDTH];
+};
+
 class Emulator {
     public:
         Emulator(Chip8 &chip8, Chip8Display &display, Chip8Keypad &keys, Chip8Storage &storage, Chip8Accel &accel);
@@ -34,6 +42,7 @@ class Emulator {
         bool setTiltSensitivity(Sensitivity sensitivity);
         bool setShakeSensitivity(Sensitivity sensitivity);
         void updateAccelerometer();
+        EmulatorState getState();
 
     private:
         Chip8 &chip8;
