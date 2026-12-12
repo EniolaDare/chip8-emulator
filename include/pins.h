@@ -14,6 +14,8 @@
 // MicroSD card 
 #define SD_CS 4
 
+// Touchscreen
+#define TOUCH_CS 13
 
 // I2C pins
 #define I2C_SDA 21

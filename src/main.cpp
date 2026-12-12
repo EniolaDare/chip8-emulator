@@ -7,9 +7,10 @@ Chip8Display display(TFT_CS, TFT_DC, TFT_RST);
 Chip8Keypad keys(I2C_SDA, I2C_SCL, KEYPAD_ADDRESS);
 Chip8Storage storage(SD_CS, SPI_SCK, SPI_MISO, SPI_MOSI);
 Chip8Accel accel(I2C_SDA, I2C_SCL);
+Touch touch(TOUCH_CS);
 
 Emulator emulator(chip8, display, keys, storage, accel);
-App app(emulator, display, storage);
+App app(emulator, display, storage, touch);
 bool appReady = false;
 
 void setup() {

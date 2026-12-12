@@ -4,10 +4,11 @@
 
 #include <pins.h>
 
-App::App(Emulator &emulator, Chip8Display &display, Chip8Storage &storage)
+App::App(Emulator &emulator, Chip8Display &display, Chip8Storage &storage, Touch &touch)
     : emulator(emulator),
       display(display),
       storage(storage),
+      touch(touch),
       menuInput(ENCODER_A, ENCODER_B, ENCODER_BUTTON, BACK_BUTTON),
       menuManager(&mainMenu) {
     accelKeyMapping.up = 0x2;
@@ -19,6 +20,10 @@ App::App(Emulator &emulator, Chip8Display &display, Chip8Storage &storage)
 
 bool App::init() {
     if (!emulator.init()) return false;
+
+    if (!touch.init()) {
+        Serial.println("Touch controller unavailable; continuing without touch input.");
+    }
 
     if (!emulator.setAccelKeyMapping(accelKeyMapping)) {
         Serial.println("Could not configure accelerometer key mapping.");
@@ -113,6 +118,10 @@ bool App::init() {
 
 void App::loop() {
     if (!initialized) return;
+
+    if (touch.update()) {
+        emulator.buzzerBeep(50);
+    }
 
     dashboard.loop();
     if (millis() - lastDashUpdate >= DASH_UPDATE_INTERVAL) {

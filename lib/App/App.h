@@ -11,11 +11,12 @@
 #include <Menu.h>
 #include <MenuInput.h>
 #include <Dashboard.h>
+#include <Touch.h>
 
 
 class App {
     public:
-        App(Emulator &emulator, Chip8Display &display, Chip8Storage &storage);
+        App(Emulator &emulator, Chip8Display &display, Chip8Storage &storage, Touch &touch);
         bool init();
         void loop();
 
@@ -23,6 +24,7 @@ class App {
         Emulator &emulator;
         Chip8Display &display;
         Chip8Storage &storage;
+        Touch &touch;
         MenuInput menuInput;
         Dashboard dashboard;
 
